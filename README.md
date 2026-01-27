@@ -1,49 +1,57 @@
-# Morse Audio Decoder (CTF Tool)
+# Morse Code WAV Decoder
 
-A lightweight Python utility designed to extract and decode Morse code signals from audio files (`.mp3`, `.wav`, etc.). This tool uses digital signal processing to identify audio "envelopes," allowing it to differentiate between dots, dashes, and gaps even in files with varying speeds or background noise.
+A lightweight Python utility that uses Digital Signal Processing (DSP) to extract and decode Morse code from audio files (`.wav`). It utilizes bandpass filtering and amplitude envelope detection to handle noisy recordings and varying speeds.
 
-## 🛠 Features
+## 🚀 Features
 
-* **Automated Timing Calibration:** Uses the 25th percentile of beep durations to automatically calculate the "unit length" (dot duration) for the specific file.
-* **Punctuation Support:** Includes standard Morse characters and common CTF symbols like colons and parentheses.
-* **Gap Detection:** Properly identifies letter gaps (1 unit) and word gaps (7 units) to produce readable text.
-* **Dynamic Processing:** Converts audio to mono and extracts the signal envelope via a moving average to reduce noise interference.
+* **Noise Reduction:** Includes a Butterworth bandpass filter (400Hz - 1000Hz) to isolate Morse tones.
+* **Adaptive Timing:** Automatically calculates the "Unit" length (WPM) using the median duration of detected pulses.
+* **Robust Detection:** Uses amplitude smoothing to prevent "flutter" during decoding.
 
-## 📋 Prerequisites
+---
 
-Before running the script, ensure you have the necessary Python libraries and system binaries installed.
+---
 
-### 1. Install System Dependencies
+## 🛠 Installation
 
-`pydub` requires **ffmpeg** to process compressed audio like MP3s.
-
+1. **Clone or download** this repository.
+2. **Install dependencies:** This script requires `numpy` for data manipulation and `scipy` for audio handling and signal filtering.
 ```bash
-sudo apt update && sudo apt install ffmpeg -y
+pip install numpy scipy
 
 ```
 
-### 2. Install Python Libraries
+
+
+## 💻 Usage
+
+Run the script from your terminal by passing the path to your `.wav` file as an argument:
 
 ```bash
-pip install numpy pydub
+python morse_decoder.py test.wav
 
 ```
 
-## 🚀 Usage
+### Input Requirements
 
-Run the script by passing the audio file as a command-line argument:
-
-```bash
-python3 morse_decoder.py <audio_file>
-
-```
+* **Format:** Standard PCM `.wav` file.
+* **Channels:** Supports both Mono and Stereo (Stereo is automatically downmixed to Mono).
+* **Audio Quality:** Works best with clear, consistent tones.
 
 ## 🔍 How it Works
 
-1. **Normalization:** The script calculates the moving average of the audio volume to create a smooth "envelope."
-2. **Thresholding:** It sets a trigger point (30% of max volume) to decide when the audio is "ON" (beep) or "OFF" (silence).
-3. **State Measurement:** It measures the duration of every "ON" and "OFF" state in seconds.
-4. **Translation:**
-* **Beeps:** Short beeps become dots `.`, long beeps become dashes `-`.
-* **Silences:** Medium silences act as letter separators; long silences act as word separators.
 
+
+## 📝 License
+
+This project is open-source and available under the MIT License.
+
+---
+
+Would you like me to add a section on **how to record your own `.wav` files** for the best results with this script?
+1. **Filtering:** The audio is passed through a bandpass filter to remove low-frequency hum and high-frequency hiss.
+2. **Envelope Detection:** The script calculates the absolute value of the signal and applies a moving average to create a smooth "envelope" of the sound.
+3. **Thresholding:** It identifies "on" and "off" states by comparing the envelope against a percentage of the peak volume.
+4. **Temporal Analysis:** * **Dots** are the base unit.
+* **Dashes** are identified as signals roughly 3x the length of a dot.
+* **Gaps** are analyzed to distinguish between spaces between parts of a character, spaces between letters, and spaces between words.
